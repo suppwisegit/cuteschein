@@ -28,6 +28,10 @@ button{font:inherit;color:inherit}
 
 /* Tannenzweige */
 #branches{position:fixed;inset:0;z-index:30;pointer-events:none}
+#branches::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,11,34,.62),rgba(16,11,34,.5) 45%,rgba(16,11,34,.8))}
+#cover{position:fixed;inset:0;z-index:35;display:grid;place-items:center;pointer-events:none;font-weight:700;font-size:36px;letter-spacing:.01em;text-shadow:0 6px 34px rgba(0,0,0,.6);transition:opacity .5s}
+.s1 #cover{opacity:0}
+#branches::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 50%,#15382a 0%,#12271f 70%,#12271f 100%)}
 .side{position:absolute;top:-6vh;bottom:-6vh;width:64vw;transition:transform 1.15s cubic-bezier(.65,0,.2,1)}
 #bl{left:-3vw}#br{right:-3vw;transform:scaleX(-1)}
 .s1 #bl{transform:translateX(-125%) rotate(-9deg)}
@@ -197,6 +201,7 @@ aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
     </div>
   </div>
   <div id="branches"><div class="side" id="bl"></div><div class="side" id="br"></div></div>
+  <div id="cover">cuteschein</div>
   <p id="hint">TIPPEN</p>
   <button id="again" type="button">Nochmal ansehen</button>
   <button id="tap" aria-label="Weiter"></button>
@@ -253,11 +258,12 @@ const rnd=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
 (function snow(){let h='';for(let i=0;i<38;i++){const s=2.5+Math.random()*4.5;h+='<i class="flake" style="left:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+(Math.random()*16)+'s;opacity:'+(.25+Math.random()*.5)+'"></i>';}$('#snow').innerHTML=h;})();
 (function branches(){
  const pos=[[-5,-16,70],[5,9,74],[16,-7,66],[27,14,72],[38,-11,68],[49,6,76],[60,-15,66],[71,10,72],[82,-6,70],[91,13,64]];
- const set=off=>pos.map(p=>{const f=.8+Math.random()*.5;let c='';
-  for(let x=22;x<392;x+=8){const len=(124*(1-(x-22)/370)+14)*f,j=(Math.random()-.5)*9,col=['#3a9a63','#4fb87b','#74d39c','#2a7a4b'][Math.random()*4|0];
+ const set=off=>pos.map(p=>{const f=1+Math.random()*.35;let c='';
+  for(let x=22;x<392;x+=8){const len=(58+62*(1-(x-22)/370))*f,j=(Math.random()-.5)*9,col=['#3a9a63','#4fb87b','#74d39c','#2a7a4b'][Math.random()*4|0];
    c+='<path d="M'+x+' 110 L'+(x-16)+' '+(110-len*.96+j)+'" stroke="'+col+'" stroke-width="3.6" stroke-linecap="round"/><path d="M'+x+' 110 L'+(x-13)+' '+(110+len*.84+j)+'" stroke="'+col+'" stroke-width="3.6" stroke-linecap="round"/>';}
   c+='<path d="M0 110 L404 110" stroke="#1e5538" stroke-width="5" stroke-linecap="round"/><path d="M404 110 L436 110" stroke="#74d39c" stroke-width="5" stroke-linecap="round"/>';
-  return '<div class="bh" style="top:'+(p[0]+off)+'%;width:'+p[2]+'vw"><svg class="btr" style="--rot:'+(p[1]+(Math.random()-.5)*6)+'deg" viewBox="0 0 440 220">'+c+'</svg></div>';}).join('');
+  const r=(p[1]+(Math.random()-.5)*6).toFixed(1),w='viewBox="0 0 440 220"';
+  return '<div class="bh" style="top:'+(p[0]+off)+'%;width:'+p[2]+'vw"><svg class="btr" style="--rot:'+r+'deg" '+w+'>'+c+'</svg></div><div class="bh" style="top:'+(p[0]+off+5.5)+'%;width:'+(p[2]*.92).toFixed(1)+'vw"><svg class="btr" style="--rot:'+(-r*.8).toFixed(1)+'deg" '+w+'>'+c+'</svg></div>';}).join('');
  $('#bl').innerHTML=set(0);$('#br').innerHTML=set(4);})();
 
 function setRarity(r){const k=R[r]?r:'episch',st=document.documentElement.style;st.setProperty('--r1',R[k][0]);st.setProperty('--r2',R[k][1]);$('#rlab').textContent=NAME[k];$('#rname').textContent=NAME[k];}
