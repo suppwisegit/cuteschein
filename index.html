@@ -242,11 +242,11 @@ aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
 @media (max-width:760px){.cols{grid-template-columns:1fr}}
 
 /* Choreografie */
-#branches .side>*{transition:transform 1.2s cubic-bezier(.6,0,.3,1);transition-delay:calc(var(--i,0)*36ms)}
-.s1 #bl{transform:none}
-.s1 #br{transform:scaleX(-1)}
-.s1 #bl>*,.s1 #br>*{transform:translateX(-118%) rotate(-6deg)}
-.s1 #branches{opacity:1;transition:opacity .6s 1.9s}
+#branches .side>*{transition:translate 1.25s cubic-bezier(.6,0,.3,1);transition-delay:calc(var(--i,0)*36ms)}
+.s1 #bl{transform:translateX(-62%) rotate(-7deg)}
+.s1 #br{transform:scaleX(-1) translateX(-62%) rotate(-7deg)}
+.s1 #bl>*,.s1 #br>*{translate:-62vw 0}
+.s1 #branches{opacity:0;transition:opacity .7s 1.6s}
 .s1 #cover{transform:scale(1.14);transition:opacity .45s,transform .7s var(--e-out)}
 #gift{transform-origin:50% 92%}
 #packClip{perspective:900px}
