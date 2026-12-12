@@ -43,7 +43,7 @@ button{font:inherit;color:inherit}
 @keyframes sway{to{transform:rotate(calc(var(--rot) + 1.6deg))}}
 
 /* Geschenk */
-#gift{width:min(88vw,360px);opacity:0;transform:scale(.5) translateY(70px);transition:transform .9s cubic-bezier(.34,1.5,.64,1),opacity .4s}
+#gift{width:min(106vw,430px);opacity:0;transform:scale(.5) translateY(70px);transition:transform .9s cubic-bezier(.34,1.5,.64,1),opacity .4s}
 .s1 #gift{opacity:1;transform:none}
 .s4 #gift{opacity:0;transform:translateY(125vh) rotate(8deg);transition:transform .9s cubic-bezier(.6,0,.9,.4),opacity .5s .35s}
 #gift svg{display:block;width:100%}
@@ -64,7 +64,6 @@ button{font:inherit;color:inherit}
 #packClip{overflow:hidden;transition:clip-path .55s cubic-bezier(.6,0,.3,1);border-radius:14px}
 .s6 #packClip{animation:packout 1.7s cubic-bezier(.5,0,.6,1) forwards}
 .s6 #pack{animation:shake .5s .2s}
-.s6 #rarity{opacity:0}
 @keyframes packout{0%,14%{clip-path:inset(0);transform:none;opacity:1}26%,52%{clip-path:inset(17% 0 0 0);transform:none;opacity:1}100%{clip-path:inset(17% 0 0 0);transform:translateY(45vh) rotate(10deg) scale(.75);opacity:0}}
 @keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}60%{transform:translateX(5px) rotate(2deg)}}
 #pack{position:relative;width:min(78vw,300px);aspect-ratio:100/145;background:linear-gradient(160deg,var(--r1),var(--r2));clip-path:var(--zig);opacity:0;transform:translateY(85%) scale(.5);transition:transform .95s cubic-bezier(.34,1.4,.5,1),opacity .3s}
@@ -94,7 +93,7 @@ button{font:inherit;color:inherit}
 @keyframes flyL{to{transform:translateX(-135vw) rotate(-45deg) scale(.5);opacity:0}}
 #rarity{position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%) scale(.5);opacity:0;padding:8px 22px;border-radius:999px;font-weight:700;letter-spacing:.16em;font-size:15px;background:linear-gradient(90deg,var(--r1),var(--r2));box-shadow:0 8px 26px rgba(0,0,0,.35);white-space:nowrap;transition:transform .4s cubic-bezier(.34,1.6,.64,1),opacity .3s}
 .fin #rarity{opacity:1;transform:translateX(-50%) scale(1)}
-.s7 #rarity{opacity:0}
+.s7 #rarity,.s6 #rarity{opacity:0}
 
 /* Karte */
 #card{position:relative;z-index:1;width:min(84vw,330px);aspect-ratio:100/140;perspective:1400px;opacity:0;transform:translateY(46%) scale(.62);transition:transform .95s cubic-bezier(.2,.8,.2,1),opacity .01s .4s}
