@@ -8,13 +8,16 @@
  *
  * Aufbau pro Seite:
  *   .cv-base  – deckende, sehr helle Minzfläche (zur Mitte hin transparent auslaufend,
- *               sodass die beiden Seiten im der Bildmitte weich ineinander übergehen)
- *   .cv-g     – hintere Ebene: helle, kleinere Zweige (überall, in der Ruhezone flächig)
- *   .cv-sw    – mittlere Ebene (schwingt)
+ *               sodass die beiden Seiten in der Bildmitte weich ineinander übergehen)
+ *   .cv-g     – hintere Ebene: hellere, kleine Zweige als Grundtextur (steht still)
+ *   .cv-sw    – mittlere Ebene, dichtes Feld (schwingt)
  *   .cv-sw    – vordere Ebene mit Deko (schwingt, andere Phase)
- * Jeder Zweig ist ein <use> eines von 6 <symbol>Varianten; die Nadeln sind je Tongruppe
- * zu einem Pfad gebündelt und werden einmal breit/halbtransparent (weicher Nadelkörper)
- * und einmal fein/opak gezeichnet. */
+ *   .cv-veil  – weicher heller Lichtschein um den Schriftzug: Zweige bleiben dort sichtbar,
+ *               aber flächig und ohne starken Kontrast
+ * Jeder Zweig ist ein <use> eines von 8 <symbol>Varianten (3 vorn, 3 Mitte, 2 hinten);
+ * die Nadeln sind je Tongruppe zu einem Pfad gebündelt und werden einmal breit/halbtransparent
+ * (weicher Nadelkörper) und einmal fein/opak gezeichnet. Stellschrauben: CFG (Nadeldichte)
+ * und die Schleifen in fillSide (Zahl der Instanzen). */
 (function () {
   'use strict';
 
@@ -40,13 +43,13 @@
     b: ['#8cc9ae', '#9dd5bd', '#aadcc7', '#bde7d3'],   // Mitte
     c: ['#b4e2cd', '#c1ead7', '#cdeede', '#daf3e5']    // hinten
   };
-  const STEM = { a: '#69a98a', b: '#85c2a5', c: '#b7e4d0' };
+  const STEM = { a: '#7bb9a0', b: '#9dd5bd', c: '#c1ead7' };
   const CFG = {
     /* shoots: Triebe je Seite, sp: Nadelabstand am Trieb, nl/nw: Nadellänge/-breite,
        lmax: maximale Triablänge, sub: Nebentriebe, stemN: Nadeln direkt an der Spitze */
-    a: { shoots: 13, sp: 3.4, nl: 17, nw: 1.3, lmax: 68, sub: true,  stemN: true,  mass: 5.6, mop: .55 },
-    b: { shoots: 11, sp: 3.6, nl: 16, nw: 1.2, lmax: 62, sub: false, stemN: true,  mass: 5.0, mop: .50 },
-    c: { shoots: 8,  sp: 4.4, nl: 15, nw: 1.1, lmax: 56, sub: false, stemN: false, mass: 4.6, mop: .45 }
+    a: { shoots: 12, sp: 3.8, nl: 17, nw: 1.3, lmax: 68, sub: true,  stemN: true,  mass: 5.6, mop: .55 },
+    b: { shoots: 11, sp: 4.0, nl: 16, nw: 1.2, lmax: 62, sub: false, stemN: true,  mass: 5.0, mop: .50 },
+    c: { shoots: 7,  sp: 5.0, nl: 15, nw: 1.1, lmax: 56, sub: false, stemN: false, mass: 4.6, mop: .45, nomass: true }
   };
 
   /* ---------- Zweig-Symbol: geschwungene Mittelachse, Triebe, feine Nadeln ---------- */
@@ -70,7 +73,7 @@
     const sx = t => bz(t, 0), sy = t => bz(t, 1), sa = t => Math.atan2(bz1(t, 1), bz1(t, 0));
 
     /* Stängel: verjüngte Fläche entlang der Achse */
-    const n = 26, up = [], dn = [], sw0 = kind === 'a' ? 5.4 : kind === 'b' ? 4.6 : 3.8;
+    const n = 26, up = [], dn = [], sw0 = kind === 'a' ? 4.0 : kind === 'b' ? 3.4 : 2.8;
     for (let i = 0; i <= n; i++) {
       const t = i / n, x = sx(t), y = sy(t), a = sa(t), w = sw0 * (1 - .84 * t) * .5;
       const nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
@@ -106,7 +109,7 @@
     const step = .9 / (c.shoots - 1);
     for (let k = 0; k < c.shoots; k++) {
       for (let side = -1; side <= 1; side += 2) {
-        const t = .05 + step * (k + (side > 0 ? .45 : 0));
+        const t = .03 + step * (k + (side > 0 ? .45 : 0));
         if (t > .97) continue;
         const x = sx(t), y = sy(t), a = sa(t);
         const l = c.lmax * (.3 + .7 * Math.pow(1 - t, .7)) * rnd(.85, 1.15);
@@ -137,15 +140,16 @@
       if (!g.length) return;
       const pid = 'cv-p-' + id + '-' + i;
       defs += '<path id="' + pid + '" d="' + g.join('') + '" fill="none" stroke-linecap="round"/>';
-      body += '<use href="#' + pid + '" stroke="' + tones[i] + '" stroke-width="' + c.mass + '" stroke-opacity="' + c.mop + '"/>';
+      if (!c.nomass) body += '<use href="#' + pid + '" stroke="' + tones[i] + '" stroke-width="' + c.mass + '" stroke-opacity="' + c.mop + '"/>';
     });
     groups.forEach((g, i) => {
       if (!g.length) return;
       body += '<use href="#cv-p-' + id + '-' + i + '" stroke="' + tones[i] + '" stroke-width="' + c.nw + '"/>';
     });
-    body = '<path d="' + stemD + '" fill="' + STEM[kind] + '"/>' +
-      '<path d="' + shoots.join('') + '" fill="none" stroke="' + STEM[kind] + '" stroke-width="1.5" stroke-linecap="round"/>' + body;
-    st.paths = 2 + groups.filter(g => g.length).length * 2;
+    const soft = kind === 'a' ? '' : kind === 'b' ? ' opacity=".8"' : ' opacity=".65"';
+    body = '<g' + soft + '><path d="' + stemD + '" fill="' + STEM[kind] + '"/>' +
+      '<path d="' + shoots.join('') + '" fill="none" stroke="' + STEM[kind] + '" stroke-width="1.3" stroke-linecap="round"/></g>' + body;
+    st.paths = 2 + groups.filter(g => g.length).length * (c.nomass ? 1 : 2);
     st.symbol = '<symbol id="cv-' + id + '" viewBox="0 0 ' + VW + ' ' + VH + '" overflow="visible">' + body + '</symbol>';
     st.defs = defs;
     return st;
@@ -184,6 +188,7 @@
 .cv-b{transform-origin:0 50%}
 .cv-d{transform-origin:50% 50%}
 .cv-svg{display:block;width:100%;height:100%;overflow:visible}
+.cv-veil{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background:radial-gradient(ellipse var(--cv-rx,52%) var(--cv-ry,21%) at 84% 50%,rgba(246,251,247,.8) 0%,rgba(246,251,247,.68) 40%,rgba(246,251,247,.38) 72%,rgba(246,251,247,0) 100%)}
 `;
 
   let SYMS = null;   // {defs, symbols, stats: {id -> {needles, paths}}}
@@ -191,7 +196,7 @@
   function buildSymbols() {
     if (SYMS) return SYMS;
     const st = { defs: '', symbols: '', stats: {} };
-    [['a1', 'a', 11], ['a2', 'a', 23], ['b1', 'b', 37], ['b2', 'b', 41], ['c1', 'c', 53], ['c2', 'c', 67]].forEach(v => {
+    [['a1', 'a', 11], ['a2', 'a', 23], ['a3', 'a', 29], ['b1', 'b', 37], ['b2', 'b', 41], ['b3', 'b', 43], ['c1', 'c', 53], ['c2', 'c', 67]].forEach(v => {
       const b = makeBranch(v[1], v[2], v[0]);
       st.defs += b.defs; st.symbols += b.symbol;
       st.stats['cv-' + v[0]] = { needles: b.needles, paths: b.paths };
@@ -231,8 +236,9 @@
     const Cw = .64 * iw, Ch = 1.12 * ih;                 // Containergröße in px (nur für Platzierungs-Entscheidungen)
     const Wpx = Math.min(.72 * iw, .6 * ih);             // Bezugsgröße eines Zweigs
     const Wcss = 'min(72vw,60vh)';
-    /* Ruhezone um den Schriftzug (Container-%): dort nur flächige, helle Zweige */
-    const calm = { x0: 41, x1: 104, y0: 43, y1: 62 };
+    const narrow = Cw / Ch < .5;                         // Handy: schmaler, hoher Container
+    /* Bereich um den Schriftzug (Container-%): keine kontrastreichen Vordergrund-Zweige, keine Deko */
+    const calm = { x0: 40, x1: 104, y0: 41, y1: 63 };
 
     const hitsCalm = (bx, by, w, rot) => {
       const r = rot * Math.PI / 180, x0 = bx / 100 * Cw, y0 = by / 100 * Ch;
@@ -253,44 +259,50 @@
     const inst = (sym, bx, by, w, rot, flip, op) => {
       const wc = 'calc(' + Wcss + ' * ' + (w / Wpx).toFixed(3) + ')', hp = w * .55 / Ch * 100;
       const s = S.stats['cv-' + sym];
-      totals.strokes += s.needles * 2 + s.paths; totals.instances++; totals.paths += s.paths;
+      totals.strokes += s.needles * (sym[0] === 'c' ? 1 : 2) + s.paths; totals.instances++; totals.paths += s.paths;
       return '<div class="cv-b" style="left:' + f1(bx) + '%;top:' + f1(by - hp / 2) + '%;width:' + wc + ';height:calc(' + wc + ' * .55);opacity:' + op +
         ';transform:rotate(' + f1(rot) + 'deg) scaleY(' + flip + ')"><svg class="cv-svg" viewBox="0 0 ' + VW + ' ' + VH + '"><use href="#cv-' + sym + '"/></svg></div>';
     };
 
     let back = '', mid = '', front = '', deco = '';
 
-    /* hinten: hellere, kleinere Zweige über die ganze Fläche (Ruhezone: leise und flächig) */
-    for (const cx of [-8, 18, 44]) for (let ri = 0; ri < 6; ri++) {
-      const bx = cx + rnd(-5, 5), by = -5 + 110 * ri / 5 + rnd(-4, 4);
-      const rot = clamp((50 - by) * .45, -34, 34) + rnd(-14, 14);
-      const inside = bx > calm.x0 - 12 && by > calm.y0 - 6 && by < calm.y1 + 6;
-      back += inst(ri % 2 ? 'c1' : 'c2', bx, by, Wpx * rnd(.5, .64), rot, R() < .5 ? -1 : 1, inside ? .5 : .8);
+    /* hinten: hellere, kleine Zweige als weiche Grundtextur über die ganze Fläche */
+    for (const cx of [-10, 22, 52]) for (let ri = 0; ri < 4; ri++) {
+      const bx = cx + rnd(-6, 6), by = -8 + 116 * ri / 3 + rnd(-5, 5);
+      back += inst(ri % 2 ? 'c1' : 'c2', bx, by, Wpx * rnd(.6, .82),
+        clamp((50 - by) * .4, -30, 30) + rnd(-16, 16), R() < .5 ? -1 : 1, .85);
     }
-    /* Ruhezone: zwei flächige, sehr helle Zweige */
-    back += inst('b1', 34, 48, Wpx * .98, 2, 1, .26);
-    back += inst('b2', 38, 58, Wpx * 1.02, -3, -1, .24);
 
-    /* Mitte */
-    for (const cx of [-10, 18]) for (let ri = 0; ri < 6; ri++) {
-      const bx = cx + rnd(-4, 4), by = -4 + 108 * ri / 5 + rnd(-3, 3);
-      const rot = pick(bx, by, Wpx * .95, clamp((50 - by) * .5, -28, 28) + rnd(-10, 10));
-      if (rot === null) continue;
-      mid += inst((ri + (cx > 0 ? 1 : 0)) % 2 ? 'b1' : 'b2', bx, by, Wpx * rnd(.85, .98), rot, R() < .5 ? -1 : 1, .95);
+    /* Mitte: dichtes Feld über die ganze Höhe (die Mitte wird später vom Lichtschein beruhigt) */
+    const midW = Math.min(Cw * 1.05, Ch * .56);
+    const rows = narrow ? 9 : 6, cols = narrow ? 1 : 2;
+    for (let ri = 0; ri < rows; ri++) {
+      const by = -6 + 112 * ri / (rows - 1) + rnd(-4, 4);
+      for (let ci = 0; ci < cols; ci++) {
+        /* zweite Spalte um halbe Zeile versetzt, damit kein Raster entsteht */
+        const bx = (cols === 1 ? (ri % 2 ? 4 : -10) : (ci ? 24 : -10)) + rnd(-4, 4);
+        const by2 = ci ? by + 112 / (rows - 1) * .5 : by;
+        mid += inst('b' + (1 + (ri * 2 + ci) % 3), bx, by2, midW * rnd(.9, 1.08),
+          clamp((50 - by2) * .45, -26, 26) + rnd(-18, 18), R() < .5 ? -1 : 1, .96);
+      }
+      if (narrow && (ri === 1 || ri === 4 || ri === 7))   /* zweite, tiefere Spalte */
+        mid += inst('b' + (1 + ri % 3), 24 + rnd(-5, 5), by + 6 + rnd(-2, 2), midW * rnd(.78, .9), rnd(-18, 18), R() < .5 ? -1 : 1, .9);
     }
-    /* vorn */
-    [[-12, -1], [-10, 15], [-6, 31], [-16, 50], [-6, 69], [-8, 85], [-14, 101]].forEach((s, i) => {
+
+    /* vorn: kräftige Zweige an Rand, Ecken und oben/unten in der Mitte; in Höhe des Schriftzugs steil */
+    const slots = [[-12, -1], [-10, 16], [-6, 33], [-18, 50], [-6, 67], [-8, 84], [-14, 101], [28, 2], [32, 98]];
+    slots.forEach((s, i) => {
       const bx = s[0] + rnd(-2, 2), by = s[1] + rnd(-2, 2);
       const rot = pick(bx, by, Wpx * 1.08, clamp((50 - by) * .6, -36, 36) + rnd(-6, 6));
       if (rot === null) return;
-      front += inst(i % 2 ? 'a2' : 'a1', bx, by, Wpx * rnd(1.0, 1.14), rot, R() < .5 ? -1 : 1, 1);
+      front += inst('a' + (1 + i % 3), bx, by, Wpx * rnd(1.0, 1.14), rot, R() < .5 ? -1 : 1, 1);
     });
 
-    /* Deko nur außerhalb der Ruhezone */
-    ['berry', 'star', 'berry', 'flake', 'star', 'berry', 'flake', 'berry', 'star'].forEach(k => {
+    /* Deko nur außerhalb des Schriftzug-Bereichs */
+    ['berry', 'star', 'berry', 'flake', 'star', 'berry', 'flake', 'berry', 'star', 'flake'].forEach(k => {
       let dx = 0, dy = 0;
       for (let tr = 0; tr < 12; tr++) {
-        dx = rnd(-3, 40); dy = rnd(1, 99);
+        dx = rnd(2, 44); dy = rnd(2, 98);
         if (!(dx > calm.x0 - 8 && dy > calm.y0 - 7 && dy < calm.y1 + 7)) break;
       }
       const sz = f1(rnd(.8, 1.35)), dsz = 'calc(min(4vw,3.4vh) * ' + sz + ')';
@@ -299,10 +311,15 @@
         '<svg class="cv-svg" viewBox="0 0 24 24"><use href="#cv-dc-' + k + '"/></svg></div>';
     });
 
+    /* Lichtschein um den Schriftzug: Zweige bleiben sichtbar, aber flächig und ohne starken Kontrast */
+    const rx = Math.max(185, .33 * iw) / Cw * 100, ry = Math.max(125, .2 * ih) / Ch * 100;
+    const veil = '<div class="cv-veil" style="--cv-rx:' + f1(rx) + '%;--cv-ry:' + f1(ry) + '%"></div>';
+
     el.innerHTML = '<div class="cv-base"></div>' +
       '<div class="cv-g">' + back + '</div>' +
       '<div class="cv-g cv-sw" style="--cv-dur:' + f1(rnd(6.4, 7.4)) + 's;--cv-delay:-' + f1(rnd(0, 7)) + 's;--cv-amp:' + f1(rnd(.5, .9)) + 'deg">' + mid + '</div>' +
-      '<div class="cv-g cv-sw" style="--cv-dur:' + f1(rnd(7.2, 8)) + 's;--cv-delay:-' + f1(rnd(0, 8)) + 's;--cv-amp:' + f1(rnd(.7, 1.3)) + 'deg">' + front + deco + '</div>';
+      '<div class="cv-g cv-sw" style="--cv-dur:' + f1(rnd(7.2, 8)) + 's;--cv-delay:-' + f1(rnd(0, 8)) + 's;--cv-amp:' + f1(rnd(.7, 1.3)) + 'deg">' + front + deco + '</div>' +
+      veil;
   }
 
   /* ---------- Öffentlicher Einstieg ---------- */

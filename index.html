@@ -55,10 +55,10 @@ button{font:inherit;color:inherit}
 .s2 #gBow{transform:scale(0) rotate(30deg);opacity:0}
 .s2 #gRibV,.s2 #gRibL{transform:translateX(230px) rotate(5deg);opacity:0}
 #gLid{transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.3,1.3,.5,1)}
-.s3 #gLid{transform:translate(6px,-78px) rotate(-14deg);animation:lidBob 2.6s ease-in-out 1.1s infinite alternate}
+.s3 #gLid{transform:translate(6px,-58px) rotate(-14deg);animation:lidBob 2.6s ease-in-out 1.1s infinite alternate}
 .s3 #gOpen{opacity:1}.s3 #gGlow{opacity:.95}
 .s4 #gLid{transform:translate(70px,-46vw) rotate(-40deg);transition:transform 1.1s cubic-bezier(.4,0,.8,.5);animation:none}
-@keyframes lidBob{from{transform:translate(6px,-78px) rotate(-14deg)}to{transform:translate(8px,-92px) rotate(-12deg)}}
+@keyframes lidBob{from{transform:translate(6px,-58px) rotate(-14deg)}to{transform:translate(8px,-72px) rotate(-12deg)}}
 #ring{position:fixed;left:50%;top:calc(50% + min(43vw,178px));z-index:2;width:min(62vw,255px);height:min(14vw,58px);margin:calc(min(14vw,58px)/-2) 0 0 calc(min(62vw,255px)/-2);border-radius:50%;border:3px solid var(--box);opacity:0;pointer-events:none}
 .s1 #ring{animation:ring 1s .6s ease-out}
 @keyframes ring{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.7);opacity:0}}
@@ -296,6 +296,7 @@ const fxAt=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r
 (function deco(){const w=$('#bokeh');let h='';for(let i=0;i<16;i++){const s=8+Math.random()*26;h+='<i class="bk" style="left:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;opacity:'+(.25+Math.random()*.4)+';animation-duration:'+(16+Math.random()*18)+'s;animation-delay:-'+(Math.random()*30)+'s"></i>';}for(let i=0;i<14;i++){const s=8+Math.random()*12;h+='<i class="sk" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;animation-delay:-'+(Math.random()*6)+'s"></i>';}w.innerHTML=h;})();
 $('#giftIn').innerHTML=window.GIFT_SVG||'';
 if(window.buildCover)buildCover($('#bl'),$('#br'));
+let lw0=innerWidth;addEventListener('resize',()=>{if(window.buildCover&&Math.abs(innerWidth-lw0)>80){lw0=innerWidth;buildCover($('#bl'),$('#br'));}});
 
 function setRarity(r){const k=R[r]?r:'episch',st=document.documentElement.style;st.setProperty('--r1',R[k][0]);st.setProperty('--r2',R[k][1]);$('#rlab').textContent=NAME[k];$('#rname').textContent=NAME[k];}
 function apply(v){const c=v.c||{},st=document.documentElement.style,box=c.box||'#ff9ebb',rb=c.ribbon||'#ffd98a';st.setProperty('--box',box);st.setProperty('--box2',mix(box,.32));st.setProperty('--ribbon',rb);st.setProperty('--ribbon2',mix(rb,-.14));st.setProperty('--card',c.card||'#fffdfb');st.setProperty('--ink',c.ink||'#5b4160');}

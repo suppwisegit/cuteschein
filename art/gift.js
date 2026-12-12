@@ -1,6 +1,16 @@
 /* cuteschein – Geschenk-Grafik (SVG als Template-Literal).
    Farben laufen komplett über CSS-Variablen: --box, --box2, --ribbon, --ribbon2.
-   Schattierung passiert mit schwarzen/weissen Overlays, damit sie zu jeder Box-Farbe passt. */
+   Schattierung passiert mit schwarzen/weissen Overlays, damit sie zu jeder Box-Farbe passt.
+
+   Animierbare ids (siehe Vertrag): gShadow, gBody, gRibV, gOpen, gGlow, gLid (mit gRibL darin), gBow.
+   gOpen/gGlow starten mit opacity 0 und werden per CSS eingeblendet.
+
+   WICHTIG zum Drehpunkt von gLid: gRibL steckt IN gLid. Sobald gRibL per CSS
+   (translateX 220px) wegschiebt, waechst das fill-box-Rechteck von gLid nach rechts und
+   transform-origin:50% 100% rutscht vom Deckel-Zentrum weg. Deshalb hat gLid den Inline-Style
+   transform-origin:124px 42px – relativ zur linken oberen Ecke seines fill-box (x 36, y 90)
+   ergibt das exakt die Deckel-Mitte unten (160, 132), egal wo gRibL gerade ist.
+   transform-box:fill-box muss dafuer per CSS gesetzt bleiben (so wie geplant). */
 window.GIFT_SVG = `<svg id="giftArt" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <radialGradient id="gShadowG"><stop offset="0" stop-color="#7a4a62" stop-opacity=".32"/><stop offset=".55" stop-color="#7a4a62" stop-opacity=".15"/><stop offset="1" stop-color="#7a4a62" stop-opacity="0"/></radialGradient>
@@ -13,7 +23,7 @@ window.GIFT_SVG = `<svg id="giftArt" viewBox="0 0 320 300" xmlns="http://www.w3.
 <linearGradient id="gLidTopG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
 <radialGradient id="gGlossG"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <linearGradient id="gRibH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".13"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".24"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>
-<linearGradient id="gRibV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+<linearGradient id="gRibShadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
 <linearGradient id="gLoopG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ribbon, #ffd98a)"/><stop offset="1" stop-color="var(--ribbon2, #f3b960)"/></linearGradient>
 <linearGradient id="gFoldG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
 <linearGradient id="gTailG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ribbon2, #f3b960)"/><stop offset=".45" stop-color="var(--ribbon, #ffd98a)"/><stop offset="1" stop-color="var(--ribbon2, #f3b960)"/></linearGradient>
@@ -44,8 +54,8 @@ window.GIFT_SVG = `<svg id="giftArt" viewBox="0 0 320 300" xmlns="http://www.w3.
 <path d="M50 120A110 16 0 0 1 270 120V256A14 14 0 0 1 256 270H64A14 14 0 0 1 50 256Z" fill="url(#gBodyV)"/>
 <rect x="50" y="104" width="24" height="166" fill="url(#gEdgeL)"/>
 <rect x="244" y="104" width="26" height="166" fill="url(#gEdgeR)"/>
-<rect x="44" y="130" width="232" height="16" fill="url(#gAO)"/>
-<rect x="44" y="100" width="232" height="172" fill="url(#gPat)" opacity=".4"/>
+<rect x="50" y="130" width="220" height="16" fill="url(#gAO)"/>
+<rect x="50" y="104" width="220" height="166" fill="url(#gPat)" opacity=".4"/>
 <ellipse cx="94" cy="180" rx="20" ry="52" fill="url(#gGlossG)" opacity=".45"/>
 </g>
 <path d="M50 121A110 16 0 0 0 270 121" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>
@@ -55,13 +65,13 @@ window.GIFT_SVG = `<svg id="giftArt" viewBox="0 0 320 300" xmlns="http://www.w3.
 <g id="gRibV">
 <rect x="144" y="132" width="32" height="138" fill="var(--ribbon, #ffd98a)"/>
 <rect x="144" y="132" width="32" height="138" fill="url(#gRibH)"/>
-<rect x="144" y="132" width="32" height="138" fill="url(#gRibV)"/>
+<rect x="144" y="132" width="32" height="138" fill="url(#gRibShadeV)"/>
 <path d="M145 132V269M175 132V269" fill="none" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".75" stroke-width="1.2"/>
 </g>
 <ellipse id="gOpen" cx="160" cy="120" rx="100" ry="11" fill="url(#gOpenG)" opacity="0"/>
 <ellipse id="gGlow" cx="160" cy="118" rx="102" ry="28" fill="url(#gGlowG)" opacity="0"/>
-<g id="gLid">
-<ellipse cx="160" cy="131" rx="122" ry="1.6" fill="#4a2140" opacity=".28" filter="url(#gBlur)"/>
+<g id="gLid" style="transform-origin:124px 42px">
+<ellipse cx="160" cy="130.6" rx="122" ry="1.4" fill="#4a2140" opacity=".28" filter="url(#gBlur)"/>
 <path d="M36 100A124 10 0 0 1 284 100V120A12 12 0 0 1 272 132H48A12 12 0 0 1 36 120Z" fill="var(--box2, #ffb9cd)"/>
 <g clip-path="url(#gClipLid)">
 <ellipse cx="160" cy="100" rx="124" ry="10" fill="url(#gLidTopG)"/>
@@ -86,13 +96,13 @@ window.GIFT_SVG = `<svg id="giftArt" viewBox="0 0 320 300" xmlns="http://www.w3.
 </g>
 <g id="gBow">
 <g fill="#000" opacity=".14" transform="translate(1.5 2)">
-<path d="M150 108Q134 121 128 138L139 130 146 140Q156 123 163 109Z"/>
-<path d="M170 108Q186 121 192 138L181 130 174 140Q164 123 157 109Z"/>
+<path d="M150 108Q134 121 128 137L139 131 146 139Q156 123 163 109Z"/>
+<path d="M170 108Q186 121 192 137L181 131 174 139Q164 123 157 109Z"/>
 </g>
-<path d="M150 108Q134 121 128 138L139 130 146 140Q156 123 163 109Z" fill="url(#gTailG)" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/>
-<path d="M170 108Q186 121 192 138L181 130 174 140Q164 123 157 109Z" fill="url(#gTailG)" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/>
-<path d="M156 111L142 132" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
-<path d="M164 111L178 132" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+<path d="M150 108Q134 121 128 137L139 131 146 139Q156 123 163 109Z" fill="url(#gTailG)" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M170 108Q186 121 192 137L181 131 174 139Q164 123 157 109Z" fill="url(#gTailG)" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M156 111L142 131" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+<path d="M164 111L178 131" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
 <use href="#gLoopArt"/>
 <use href="#gLoopArt" transform="matrix(-1 0 0 1 320 0)"/>
 <rect x="146" y="87" width="28" height="24" rx="9" fill="var(--ribbon, #ffd98a)" stroke="var(--ribbon2, #f3b960)" stroke-opacity=".7" stroke-width="1"/>
