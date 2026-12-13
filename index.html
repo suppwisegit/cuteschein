@@ -211,6 +211,8 @@ body.maker #scene,body.maker #tap{display:none}
 #maker h1{margin:0;font-size:34px;letter-spacing:-.01em}
 #maker header p{margin:4px 0 22px;color:var(--muted);font-weight:500}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.cols>*{min-width:0}
+aside>*{min-width:0;max-width:100%}
 form{display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:13px;font-weight:600;letter-spacing:.04em}
 input,textarea,select{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #f0d5de;border-radius:12px;padding:10px 12px;width:100%}
@@ -231,19 +233,21 @@ legend{font-size:13px;font-weight:600;padding:0 6px}
 .b{border:1px solid #f0d5de;background:#fff;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;box-shadow:0 3px 12px rgba(120,60,100,.1)}
 .b.p{background:var(--box);border-color:var(--box);color:#fff}
 .b:active{transform:translateY(1px)}
-aside{display:grid;gap:14px;justify-items:center}
+aside{display:grid;gap:14px;justify-items:center;min-width:0}
 #qrbox{background:#fff;border-radius:16px;padding:8px;line-height:0;box-shadow:0 6px 20px rgba(120,60,100,.12)}
 #qrbox svg{width:210px;height:210px}
 #qrbox[hidden]{display:none}
 .qlab{justify-self:start;max-width:100%;font-size:13px}
 .qlab[hidden]{display:none}
-.note{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.note{margin:0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
-#vlist{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px}
-#vlist li{display:flex;align-items:center;gap:10px;border:1px solid #f0d5de;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:500;background:#fff}
-#vlist li b{font-weight:600}
-#vlist code{margin-left:auto;color:var(--muted);font-size:12px}
-#vlist button{border:1px solid #f0d5de;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+#vlist,#dlist{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#vlist li,#dlist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid #f0d5de;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:500;background:#fff}
+#vlist li,#dlist li{min-width:0}
+#vlist li>span,#dlist li>span{flex:1 1 100%}
+#vlist li b,#dlist li b{font-weight:600}
+#vlist code,#dlist code{margin-left:0;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+#vlist button,#dlist button{border:1px solid #f0d5de;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
 @media (max-width:760px){.cols{grid-template-columns:1fr}}
 
 /* Choreografie */
@@ -323,7 +327,8 @@ aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
         <label><input type="color" id="fc4" value="#5b4160">Schrift</label>
       </div></fieldset>
       <div class="acts">
-        <button type="button" class="b p" id="fprev">Vorschau abspielen</button>
+        <button type="button" class="b p" id="fsave">Gutschein speichern</button>
+        <button type="button" class="b" id="fprev">Vorschau abspielen</button>
         <button type="button" class="b" id="fqr">QR-Code zeigen</button>
         <button type="button" class="b" id="fjson">JSON kopieren</button>
         <button type="button" class="b" id="fprint">Druckkarte fürs Türchen</button>
@@ -335,7 +340,10 @@ aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
       <div id="qrbox" hidden></div>
       <input id="qlink" class="qlab" readonly hidden aria-label="Link">
       <p class="note">Der Gutschein existiert erst auf anderen Handys, wenn sein JSON in der Datei <code>vouchers.js</code> steht. Also: JSON kopieren und mir schicken, ich lege ihn ab.</p>
-      <h2>Vorhandene Gutscheine</h2>
+      <h2>Gespeichert auf diesem Gerät</h2>
+      <ul id="dlist"></ul>
+      <p class="note">Diese Gutscheine funktionieren bisher nur auf diesem Gerät. Für andere Handys: „JSON kopieren“ und mir schicken.</p>
+      <h2>Schon veröffentlicht</h2>
       <ul id="vlist"></ul>
     </aside>
   </div>
@@ -473,11 +481,22 @@ $('#fup').addEventListener('click',()=>$('#fi').click());
 $('#fi').addEventListener('change',e=>loadImg(e.target.files[0]));
 $('#fdel').addEventListener('click',()=>setImage(''));
 addEventListener('paste',e=>{if(!document.body.classList.contains('maker'))return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();loadImg(f);}});
+function listDrafts(){const ul=$('#dlist'),d=drafts(),ks=Object.keys(d);ul.innerHTML='';
+ ks.forEach(k=>{const v=d[k],li=document.createElement('li');li.innerHTML='<span><b></b></span><code></code><button type="button" class="plb">Abspielen</button><button type="button" class="qrb">QR</button><button type="button" class="prb">Druck</button><button type="button" class="dlb">Löschen</button>';
+  li.querySelector('b').textContent=v.t||'Gutschein';li.querySelector('code').textContent=k;
+  li.querySelector('.plb').onclick=()=>{location.hash=k;location.reload();};
+  li.querySelector('.qrb').onclick=()=>{qr(k);$('#qrbox').scrollIntoView({behavior:'smooth'});};
+  li.querySelector('.prb').onclick=()=>printCard(k);
+  li.querySelector('.dlb').onclick=()=>{if(!confirm('Diesen Gutschein auf diesem Gerät löschen?'))return;const dd=drafts();delete dd[k];try{localStorage.setItem('cuteschein',JSON.stringify(dd));}catch(e){}listDrafts();};
+  ul.appendChild(li);});
+ if(!ks.length)ul.innerHTML='<li><span>Noch nichts gespeichert.</span></li>';}
 function pv(){$('#pvt').textContent=$('#ft').value.trim()||'Titel';$('#pvx').textContent=$('#fx2').value.trim();const k=R[$('#fr').value]||R.episch,p=$('#pv');p.style.setProperty('--r1',k[0]);p.style.setProperty('--r2',k[1]);p.style.background=$('#fc3').value;p.style.color=$('#fc4').value;$('#pvr').textContent=NAME[$('#fr').value];}
-function printCard(c){const v=(window.VOUCHERS||{})[c]||drafts()[c];$('#pname').textContent=v&&v.t?'„'+v.t+'“':'';
+function printCard(c){const v=(window.VOUCHERS||{})[c]||drafts()[c];$('#pname').textContent='';
  try{const g=qrcode(0,'M');g.addData(link(c));g.make();$('#pqr').innerHTML=g.createSvgTag({cellSize:5,margin:2});}catch(e){$('#pqr').textContent='QR-Bibliothek nicht geladen.';}window.print();}
 function maker(){$('#fcode').value=rnd();['ft','fx2','fr','fc3','fc4'].forEach(id=>$('#'+id).addEventListener('input',pv));pv();
  $('#fprint').onclick=()=>{const c=save();if(c)printCard(c);};
+ $('#fsave').onclick=function(){const c=save();if(!c)return;listDrafts();this.textContent='Gespeichert';setTimeout(()=>this.textContent='Gutschein speichern',1600);};
+ listDrafts();
  $('#fprev').onclick=()=>{const c=save();if(c){location.hash=c;location.reload();}};
  $('#fqr').onclick=()=>{const c=save();if(c)qr(c);};
  $('#fjson').onclick=function(){const c=save();if(!c)return;const t='"'+c+'": '+JSON.stringify(form()),me=this,done=()=>{me.textContent='Kopiert';setTimeout(()=>me.textContent='JSON kopieren',1600);};
