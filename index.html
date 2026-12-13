@@ -353,7 +353,7 @@ aside h2{margin:6px 0 0;font-size:17px;justify-self:start;width:100%}
 <script src="art/gift-fallback.js"></script>
 <script src="art/cover.js"></script>
 <script src="art/cover-fallback.js"></script>
-<script src="vouchers.js?v=202612131027"></script>
+<script src="vouchers.js?v=202612131030"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),S=$('#scene');
@@ -459,9 +459,9 @@ function start(){const code=decodeURIComponent(location.hash.slice(1));
  if(!code){document.body.classList.add('maker');$('#maker').hidden=false;maker();return;}
  V=(window.VOUCHERS||{})[code]||drafts()[code];
  if(!V){fetch('vouchers.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(0)).then(t=>{(0,eval)(t);}).catch(()=>{}).then(()=>{V=(window.VOUCHERS||{})[code];
-  if(V)boot();else{$('#missing').hidden=false;$('#cover').remove();$('#hint').remove();}});return;}
- boot();}
-function boot(){
+  if(V)boot(code);else{$('#missing').hidden=false;$('#cover').remove();$('#hint').remove();}});return;}
+ boot(code);}
+function boot(code){
  apply(V);FINR=rar();setRarity(FINR);$('#vt').textContent=V.t||'Gutschein';$('#vx').textContent=V.x||'';if(V.img){$('#vi').src=V.img;$('#vi').hidden=false;}$('#vc').textContent=code;fitText();setTimeout(fitText,400);setTimeout(fitText,1200);if(document.fonts)document.fonts.ready.then(()=>fitText());
  if(!TS)S.classList.add('anim');
  if(TS){S.classList.add('notrans','busy');S.dataset.step=TS;classes(TS);setRarity(rar());if(TS>=7)$('#cin').classList.add('flipped');if(TS>5||(TS===5&&q0.get('fin')))S.classList.add('fin');else if(TS===5)buildReel(rar());}
